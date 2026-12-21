@@ -1,0 +1,130 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "automergeSchedule": [
+    "at any time"
+  ],
+  "automergeType": "pr",
+  "commitMessagePrefix": "⬆️ deps:",
+  "dependencyDashboard": true,
+  "description": "Renovate para OxiDav (servidor CalDAV/CardDAV/WebDAV en Rust/Axum con SPA React embebida). Los PR van a development, nunca a main (Git Flow; image.yml publica al hacer push a main). Política aprobada por Lorenzo el 2026-12-21: parche y menor automáticos con CI verde (ci.yml verificado corriendo en pull_request hacia development y main), mayor a revisión manual, menores de crates 0.x manuales.",
+  "enabledManagers": [
+    "cargo",
+    "npm",
+    "dockerfile",
+    "github-actions"
+  ],
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "packageRules": [
+    {
+      "description": "Crates: parches agrupados en un solo PR semanal. El manager cargo actualiza Cargo.toml y Cargo.lock de la raíz.",
+      "groupName": "crates (parches)",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ]
+    },
+    {
+      "description": "SPA: parches y menores de npm agrupados en un solo PR semanal, con web/package-lock.json actualizado por npm (el repo usa npm ci, no pnpm).",
+      "groupName": "spa (menores y parches)",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ]
+    },
+    {
+      "description": "Infraestructura: imágenes base del Dockerfile (node, rust, alpine) y acciones de GitHub, menores, parches y digests agrupados. helpers:pinGitHubActionDigests fija las acciones por SHA con comentario de versión.",
+      "groupName": "infraestructura (menores, parches y digests)",
+      "matchManagers": [
+        "dockerfile",
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pinDigest"
+      ]
+    },
+    {
+      "allowedVersions": "/^22(-.*)?$/",
+      "description": "Node se queda en la línea 22 (la que usa el Dockerfile y pide el README): salir de ahí es un salto mayor y lo decide Lorenzo.",
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchPackageNames": [
+        "node",
+        "docker.io/library/node"
+      ]
+    },
+    {
+      "allowedVersions": "/^1\\./",
+      "description": "La toolchain de Rust del Dockerfile se queda en la línea 1.x; un salto mayor de Rust es decisión manual.",
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchPackageNames": [
+        "rust",
+        "docker.io/library/rust"
+      ]
+    },
+    {
+      "automerge": true,
+      "automergeType": "pr",
+      "description": "Política aprobada: menores, parches y digests se fusionan solos con los checks en verde (platformAutomerge=false hace que fusione Renovate tras ver el CI; ci.yml verificado en pull_request el 2026-12-21).",
+      "matchManagers": [
+        "cargo",
+        "npm",
+        "dockerfile",
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
+      "platformAutomerge": false
+    },
+    {
+      "automerge": false,
+      "description": "Excepción de criterio: en crates 0.x el salto menor puede romper compatibilidad (en semver de Cargo, 0.x menor equivale a mayor). Esos menores abren PR pero nunca se fusionan solos, ni siquiera cuando se active el automerge general.",
+      "matchCurrentVersion": "/^0\\./",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ]
+    },
+    {
+      "automerge": false,
+      "description": "Política aprobada: los saltos mayores abren PR pero no se fusionan solos; los revisa Lorenzo.",
+      "matchManagers": [
+        "cargo",
+        "npm",
+        "dockerfile",
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ]
+    }
+  ],
+  "platformAutomerge": false,
+  "prConcurrentLimit": 5,
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "timezone": "Europe/Madrid",
+  "baseBranchPatterns": [
+    "development"
+  ]
+}
